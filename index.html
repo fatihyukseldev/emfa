@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EMFA Emlak - İlan Tasarım Paneli</title>
+  <!-- Google Fonts for premium typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,900&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --navy: #031625;
+      --navy-dark: #010a10;
+      --gold: #dfab3c;
+      --gold-gradient: linear-gradient(135deg, #f5be46, #c5861b);
+      --red-gradient: linear-gradient(135deg, #e51a1a, #b00808);
+      --white: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      background: #0d141b;
+      font-family: 'Montserrat', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Main layout containers for scaling */
+    .app-container {
+      display: flex;
+      flex-direction: row;
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+    }
+
+    .editor-pane {
+      flex: 1;
+      height: 100%;
+      overflow: auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px;
+      position: relative;
+    }
+
+    .poster-scaler {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: visible;
+    }
+
+    /* The actual poster container at absolute 1536x1866px */
+    .poster {
+      position: relative;
+      width: 1536px;
+      height: 1866px;
+      background: #eaf4ff;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+      flex-shrink: 0;
+      user-select: none;
+      transform-origin: center center;
+    }
+
+    /* Sky background gradient */
+    .sky-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: linear-gradient(to right, #bcd8f1 0%, #7caee0 35%, #4486c4 70%, #1d5f99 100%);
+    }
+
+    /* Background image wrapper and building image (draggable / resizable) */
+    .building-wrap {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      cursor: grab;
+      overflow: hidden;
+    }
+    
+    .building-wrap:active {
+      cursor: grabbing;
+    }
+
+    .building-img {
+      position: absolute;
+      left: 55%;
+      top: 48%;
+      width: 75%;
+      transform: translate(-50%, -50%) scale(1.1);
+      pointer-events: none;
+      filter: brightness(1.05) contrast(1.02) saturate(1.02);
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, black 25%);
+      mask-image: linear-gradient(to right, transparent 0%, black 25%);
+    }
+
+    /* Top Wave Area (Navy background with Gold wave border) */
+    .top-header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1536px;
+      height: 380px;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .top-header-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .header-content {
+      position: absolute;
+      left: 80px;
+      top: 60px;
+      z-index: 10;
+      pointer-events: auto;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 25px;
+    }
+
+    .logo-icon {
+      width: 110px;
+      height: 110px;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-main {
+      font-size: 84px;
+      font-weight: 900;
+      color: var(--white);
+      line-height: 0.85;
+      letter-spacing: 1px;
+    }
+
+    .brand-sub {
+      font-size: 34px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 14px;
+      margin-top: 4px;
+      line-height: 1;
+    }
+
+    .tagline {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: 1.8px;
+      margin-top: 25px;
+      text-transform: uppercase;
+    }
+
+    /* Trust Capsule (Top-right "GÜVENİNİZ ÖNCELİĞİMİZ") */
+    .trust-capsule {
+      position: absolute;
+      right: 0;
+      top: 60px;
+      height: 110px;
+      background: var(--gold-gradient);
+      border-radius: 55px 0 0 55px;
+      display: flex;
+      align-items: center;
+      padding: 0 45px 0 35px;
+      gap: 22px;
+      box-shadow: -6px 8px 25px rgba(0, 0, 0, 0.25);
+      z-index: 10;
+      pointer-events: auto;
+    }
+
+    .trust-shield {
+      width: 60px;
+      height: 60px;
+      background: var(--navy);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid var(--gold);
+    }
+
+    .trust-shield svg {
+      width: 32px;
+      height: 32px;
+      fill: none;
+      stroke: var(--gold);
+      stroke-width: 3;
+    }
+
+    .trust-text {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--navy);
+      line-height: 1.1;
+      text-transform: uppercase;
+    }
+
+    /* Middle Texts & Ribbons */
+    .main-headline {
+      position: absolute;
+      left: 100px;
+      top: 420px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 56px;
+      font-weight: 900;
+      color: var(--navy);
+      line-height: 1.05;
+      transform: rotate(-3.5deg);
+      text-shadow: 0 4px 10px rgba(255, 255, 255, 0.85), 0 0 20px rgba(255, 255, 255, 0.95);
+      z-index: 8;
+      text-transform: uppercase;
+    }
+
+    /* 3D Overlapping Red Ribbon */
+    .ribbon-segment {
+      background: var(--red-gradient);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      position: relative;
+      border-radius: 4px;
+    }
+
+    .red-top {
+      position: absolute;
+      left: 80px;
+      top: 535px;
+      width: 460px;
+      padding: 15px 35px;
+      transform: rotate(-3.5deg) skewX(-12deg);
+      z-index: 8;
+    }
+
+    .red-bottom {
+      position: absolute;
+      left: 105px;
+      top: 675px;
+      width: 680px;
+      padding: 15px 35px;
+      transform: rotate(-3.5deg) skewX(-12deg);
+      z-index: 8;
+    }
+
+    .red-bottom::before {
+      content: '';
+      position: absolute;
+      left: -15px;
+      bottom: -15px;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 0 15px 15px 0;
+      border-color: transparent #700000 transparent transparent;
+      z-index: -1;
+    }
+
+    .ribbon-text-wrap {
+      transform: skewX(12deg);
+    }
+
+    .ribbon-text {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900;
+      color: var(--white);
+      font-size: 110px;
+      line-height: 1;
+      font-style: italic;
+      letter-spacing: -1px;
+    }
+
+    /* Navy Skewed Banner ("DEĞERİNİN ÇOK ALTINDA!") */
+    .navy-banner {
+      position: absolute;
+      left: 80px;
+      top: 850px;
+      background: linear-gradient(135deg, #041827 0%, #020d16 100%);
+      padding: 22px 45px;
+      transform: rotate(-3.5deg) skewX(-12deg);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      width: fit-content;
+      min-width: 600px;
+      border-left: 6px solid var(--gold);
+      z-index: 8;
+    }
+
+    .navy-banner-content {
+      transform: skewX(12deg);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .nb-white {
+      font-size: 56px;
+      color: var(--white);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .nb-gold {
+      font-size: 68px;
+      color: var(--gold);
+      letter-spacing: 1px;
+      margin-top: 6px;
+      text-transform: uppercase;
+    }
+
+    /* Three bottom-left info cards */
+    .info-cards-grid {
+      position: absolute;
+      left: 80px;
+      top: 1080px;
+      width: 1040px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      z-index: 10;
+    }
+
+    .info-card {
+      background: rgba(3, 22, 37, 0.95);
+      border: 3px solid var(--gold);
+      border-radius: 20px;
+      padding: 22px 20px;
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      min-height: 210px;
+    }
+
+    .info-card-icon {
+      flex-shrink: 0;
+      width: 65px;
+      height: 65px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .info-card-icon svg {
+      width: 100%;
+      height: 100%;
+      fill: var(--gold);
+    }
+
+    .info-card-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .info-card-text h3 {
+      margin: 0;
+      font-size: 26px;
+      color: var(--gold);
+      font-weight: 900;
+      line-height: 1.15;
+      text-transform: uppercase;
+    }
+
+    .info-card-text p {
+      margin: 8px 0 0 0;
+      font-size: 17px;
+      color: var(--white);
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    /* Rosette Gold Scalloped Badge */
+    .rosette-container {
+      position: absolute;
+      right: 80px;
+      top: 1010px;
+      width: 280px;
+      height: 280px;
+      z-index: 30;
+    }
+
+    .rosette-svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 12px 25px rgba(0, 0, 0, 0.45));
+    }
+
+    .rosette-content {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 30px;
+      color: var(--white);
+    }
+
+    .rosette-stars {
+      color: var(--gold);
+      font-size: 18px;
+      margin-bottom: 6px;
+      display: flex;
+      gap: 3px;
+    }
+
+    .rosette-stars span:nth-child(1),
+    .rosette-stars span:nth-child(5) {
+      transform: translateY(5px);
+    }
+
+    .rosette-stars span:nth-child(2),
+    .rosette-stars span:nth-child(4) {
+      transform: translateY(2px);
+    }
+
+    .rosette-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--white);
+      text-transform: uppercase;
+    }
+
+    .rosette-main {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 58px;
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 0.95;
+      margin: 8px 0;
+      text-shadow: 0 3px 6px rgba(0, 0, 0, 0.6);
+      text-transform: uppercase;
+    }
+
+    .rosette-sub {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--white);
+      text-transform: uppercase;
+    }
+
+    /* Horizontal Feature Row */
+    .feature-row {
+      position: absolute;
+      left: 0;
+      top: 1320px;
+      width: 1536px;
+      height: 160px;
+      background: var(--navy);
+      border-top: 4px solid var(--gold);
+      border-bottom: 4px solid var(--gold);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 10;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      border-right: 2px solid var(--gold);
+      padding: 0 25px;
+    }
+
+    .feature-item:last-child {
+      border-right: none;
+    }
+
+    .feature-circle {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: 3px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .feature-circle svg {
+      width: 44px;
+      height: 44px;
+      fill: none;
+      stroke: var(--gold);
+      stroke-width: 2.5;
+    }
+
+    .feature-text {
+      font-size: 22px;
+      color: var(--white);
+      font-weight: 800;
+      line-height: 1.25;
+      text-transform: uppercase;
+    }
+
+    /* Checklist Row with slanted dividers */
+    .checklist-row {
+      position: absolute;
+      left: 0;
+      top: 1480px;
+      width: 1536px;
+      height: 160px;
+      background: var(--navy-dark);
+      border-bottom: 4px solid var(--gold);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 0 80px;
+      z-index: 10;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .check-circle {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .check-circle svg {
+      width: 34px;
+      height: 34px;
+      fill: none;
+      stroke: var(--navy-dark);
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .check-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .check-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 46px;
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 0.95;
+      text-transform: uppercase;
+    }
+
+    .check-desc {
+      font-size: 19px;
+      color: var(--white);
+      font-weight: 700;
+      margin-top: 5px;
+      text-transform: uppercase;
+    }
+
+    .checklist-divider {
+      width: 4px;
+      height: 90px;
+      background: var(--gold);
+      transform: skewX(-20deg);
+      align-self: center;
+      opacity: 0.85;
+    }
+
+    /* Call-To-Action (CTA) Row */
+    .cta-row {
+      position: absolute;
+      left: 0;
+      top: 1640px;
+      width: 1536px;
+      height: 166px;
+      background: var(--navy-dark);
+      display: flex;
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    .cta-left {
+      width: 960px;
+      height: 100%;
+      background: var(--gold-gradient);
+      clip-path: polygon(0 0, 100% 0, 90% 100%, 0 100%);
+      display: flex;
+      align-items: center;
+      padding-left: 80px;
+      gap: 30px;
+      z-index: 2;
+    }
+
+    .cta-phone-circle {
+      width: 85px;
+      height: 85px;
+      border-radius: 50%;
+      background: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .cta-phone-circle svg {
+      width: 44px;
+      height: 44px;
+      fill: var(--gold);
+    }
+
+    .cta-left-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cta-left-title {
+      font-size: 20px;
+      color: var(--navy);
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .cta-left-main {
+      font-size: 48px;
+      color: var(--navy);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-top: 5px;
+      text-transform: uppercase;
+    }
+
+    .cta-right {
+      flex-grow: 1;
+      height: 100%;
+      padding-left: 80px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      z-index: 1;
+    }
+
+    .cta-right-title {
+      font-size: 24px;
+      color: var(--white);
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .cta-right-main {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 48px;
+      color: var(--gold);
+      font-weight: 900;
+      font-style: italic;
+      margin-top: 4px;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    /* Footer Row */
+    .footer {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 1536px;
+      height: 60px;
+      background: var(--navy-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      z-index: 10;
+    }
+
+    .footer-brand {
+      color: var(--gold);
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .footer-divider {
+      color: var(--gold);
+      font-size: 24px;
+    }
+
+    .footer-text {
+      color: var(--white);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+    }
+
+    /* Contenteditable Focus outline */
+    [contenteditable="true"] {
+      outline: 0;
+      cursor: text;
+    }
+
+    [contenteditable="true"]:focus {
+      background: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 0 0 4px var(--gold);
+      border-radius: 6px;
+    }
+
+    /* Floating control panel style */
+    .controls {
+      width: 320px;
+      background: rgba(3, 22, 37, 0.95);
+      border-left: 3px solid var(--gold);
+      display: flex;
+      flex-direction: column;
+      padding: 30px;
+      color: var(--white);
+      height: 100vh;
+      overflow-y: auto;
+      box-shadow: -10px 0 35px rgba(0,0,0,0.5);
+      z-index: 99;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .controls h2 {
+      margin-top: 0;
+      font-size: 22px;
+      color: var(--gold);
+      border-bottom: 2px solid var(--gold);
+      padding-bottom: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .control-group {
+      margin-bottom: 24px;
+    }
+
+    .control-group label {
+      display: block;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .control-group input[type="range"] {
+      width: 100%;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 15px;
+      font-size: 15px;
+      font-weight: 800;
+      text-transform: uppercase;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-bottom: 12px;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: var(--navy);
+    }
+
+    .btn-gold:hover {
+      background: #f5be46;
+      box-shadow: 0 5px 15px rgba(223, 171, 60, 0.4);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--white);
+      border: 2px solid var(--white);
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Scrollbars for controls panel */
+    .controls::-webkit-scrollbar {
+      width: 6px;
+    }
+    .controls::-webkit-scrollbar-track {
+      background: rgba(0,0,0,0.1);
+    }
+    .controls::-webkit-scrollbar-thumb {
+      background: var(--gold);
+      border-radius: 3px;
+    }
+
+    @media (max-width: 980px) {
+      .app-container {
+        flex-direction: column;
+        height: auto;
+      }
+      .controls {
+        width: 100%;
+        height: auto;
+        border-left: none;
+        border-top: 3px solid var(--gold);
+      }
+      .editor-pane {
+        padding: 20px;
+      }
+    }
+
+    /* Draggable Elements Styling */
+      .drag-mode-active .movable {
+      cursor: move !important;
+      outline: 3px dashed rgba(223, 171, 60, 0.7) !important;
+      outline-offset: 4px;
+      transition: outline-color 0.15s ease, background 0.15s ease;
+    }
+
+    .drag-mode-active .movable:hover {
+      outline-color: var(--gold) !important;
+      background: rgba(223, 171, 60, 0.1) !important;
+    }
+
+    /* Disable text selection during drag mode to prevent highlighting text */
+    .drag-mode-active * {
+      user-select: none !important;
+    }
+
+    /* Visibility Toggle Hidden Class */
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Left: Drag-n-Drop & Design area -->
+    <div class="editor-pane">
+      <div class="poster-scaler" id="posterScaler">
+        
+        <main class="poster" id="posterContainer">
+          <!-- Sky backdrop -->
+          <div class="sky-bg"></div>
+
+          <!-- Drag and scale building container -->
+          <div class="building-wrap" id="dragArea">
+            <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80" class="building-img" id="buildingImg" alt="Bina">
+          </div>
+
+          <!-- Top header graphics & branding -->
+          <header class="top-header">
+            <svg class="top-header-svg" viewBox="0 0 1536 380" preserveAspectRatio="none">
+              <!-- Deep Navy Wave Fill -->
+              <path d="M 0 0 L 1536 0 L 1536 210 C 1100 240, 850 360, 450 360 C 250 360, 100 330, 0 310 Z" fill="#031625" />
+              <!-- Gold Wave Separator Line -->
+              <path d="M 0 310 C 100 330, 250 360, 450 360 C 850 360, 1100 240, 1536 210" fill="none" stroke="#dfab3c" stroke-width="12" />
+            </svg>
+            
+            <div class="header-content">
+              <div class="logo-container">
+                <!-- 100% Identical Vektörel EMFA Logo -->
+                <svg class="logo-icon" viewBox="0 0 100 100" fill="none" stroke="#dfab3c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+                  <!-- Left Building (Slopes UP to the right) -->
+                  <path d="M 15 90 L 15 48 L 42 32 L 42 90" />
+                  <line x1="28.5" y1="40" x2="28.5" y2="90" stroke-width="5" />
+                  
+                  <!-- Middle Building (Tallest, Slopes DOWN to the right) -->
+                  <path d="M 42 90 L 42 10 L 70 35 L 70 90" />
+                  <line x1="56" y1="22.5" x2="56" y2="90" stroke-width="5" />
+                  
+                  <!-- Right Building (Slopes DOWN to the right) -->
+                  <path d="M 70 90 L 70 50 L 95 70 L 95 90" />
+                  <line x1="82.5" y1="60" x2="82.5" y2="90" stroke-width="5" />
+                </svg>
+                <div class="brand-text">
+                  <span class="brand-main" contenteditable="true">EMFA</span>
+                  <span class="brand-sub" contenteditable="true">EMLAK</span>
+                </div>
+              </div>
+              <div class="tagline" contenteditable="true">GÜVENİNİZİ, DOĞRU YATIRIMA DÖNÜŞTÜRÜYORUZ</div>
+            </div>
+          </header>
+
+          <!-- Top-right capsule badge -->
+          <div class="trust-capsule">
+            <div class="trust-shield">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="M9 11l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="trust-text" contenteditable="true">GÜVENİNİZ<br>ÖNCELİĞİMİZ</div>
+          </div>
+
+          <!-- Headline (slanted) -->
+          <div class="main-headline" contenteditable="true">EMFA EMLAK<br>ÖNERMEKTEDİR</div>
+
+          <!-- Overlapping red 3D ribbon banner segments (now individually draggable & toggleable) -->
+          <div class="ribbon-segment red-top">
+            <div class="ribbon-text-wrap">
+              <div class="ribbon-text" contenteditable="true">ACİL</div>
+            </div>
+          </div>
+          <div class="ribbon-segment red-bottom">
+            <div class="ribbon-text-wrap">
+              <div class="ribbon-text" contenteditable="true">SATILIK!</div>
+            </div>
+          </div>
+
+          <!-- Skewed navy banner -->
+          <div class="navy-banner">
+            <div class="navy-banner-content">
+              <div class="nb-white" contenteditable="true">DEĞERİNİN</div>
+              <div class="nb-gold" contenteditable="true">ÇOK ALTINDA!</div>
+            </div>
+          </div>
+
+          <!-- Bottom Left 3 Info Cards -->
+          <section class="info-cards-grid">
+            <div class="info-card">
+              <div class="info-card-icon">
+                <svg viewBox="0 0 24 24">
+                  <path d="M19 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 16H5v-2h6v2zm0-4H5v-2h6v2zm0-4H5V8h6v2zm0-4H5V4h6v2zm8 12h-6v-2h6v2zm0-4h-6v-2h6v2zm0-4h-6V8h6v2zm0-4h-6V4h6v2z" />
+                </svg>
+              </div>
+              <div class="info-card-text">
+                <h3 contenteditable="true">SIFIR BİNA</h3>
+                <p contenteditable="true">YENİ VE MODERN YAPI</p>
+              </div>
+            </div>
+
+            <div class="info-card">
+              <div class="info-card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#dfab3c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                  <polyline points="9 22 9 12 15 12 15 22"/>
+                </svg>
+              </div>
+              <div class="info-card-text">
+                <h3 contenteditable="true">OTURUMA HAZIR</h3>
+                <p contenteditable="true">HEMEN TAŞIN, KONFORUNU YAŞA!</p>
+              </div>
+            </div>
+
+            <div class="info-card">
+              <div class="info-card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#dfab3c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+                </svg>
+              </div>
+              <div class="info-card-text">
+                <h3 contenteditable="true">ANAHTAR TESLİM</h3>
+                <p contenteditable="true">EKSTRA MASRAF YOK!</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Gold Scalloped Fırsat Badge -->
+          <div class="rosette-container">
+            <svg class="rosette-svg" viewBox="0 0 300 300">
+              <path id="scallopPath" fill="#dfab3c" />
+              <circle cx="150" cy="150" r="122" fill="#031625" />
+              <circle cx="150" cy="150" r="112" fill="none" stroke="#dfab3c" stroke-dasharray="6,4" stroke-width="2" />
+            </svg>
+            <div class="rosette-content">
+              <div class="rosette-stars">
+                <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+              </div>
+              <div class="rosette-title" contenteditable="true">KAÇIRILMAYACAK</div>
+              <div class="rosette-main" contenteditable="true">FIRSAT!</div>
+              <div class="rosette-sub" contenteditable="true">SINIRLI SÜRE</div>
+            </div>
+          </div>
+
+          <!-- Feature Row (4 columns) -->
+          <section class="feature-row">
+            <div class="feature-item">
+              <div class="feature-circle">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                </svg>
+              </div>
+              <div class="feature-text" contenteditable="true">ULAŞIM<br>KOLAYLIĞI</div>
+            </div>
+            
+            <div class="feature-item">
+              <div class="feature-circle">
+                <svg viewBox="0 0 24 24">
+                  <path d="M19 2H9c-1.1 0-2 .9-2 2v3H3c-1.1 0-2 .9-2 2v13h22V4c0-1.1-.9-2-2-2zM5 20H3v-2h2v2zm0-4H3v-2h2v2zm0-4H3v-2h2v2zm0-4H3V7h2v2zm6 12H9v-2h2v2zm0-4H9v-2h2v2zm0-4H9V9h2v2zm0-4H9V5h2v2zm10 16h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v12zm-2-10h-2v2h2v-2zm0 4h-2v2h2v-2z"/>
+                </svg>
+              </div>
+              <div class="feature-text" contenteditable="true">MODERN<br>BİNA</div>
+            </div>
+
+            <div class="feature-item">
+              <div class="feature-circle">
+                <svg viewBox="0 0 24 24">
+                  <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                </svg>
+              </div>
+              <div class="feature-text" contenteditable="true">KONFORLU<br>YAŞAM</div>
+            </div>
+
+            <div class="feature-item">
+              <div class="feature-circle">
+                <svg viewBox="0 0 24 24">
+                  <path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/>
+                </svg>
+              </div>
+              <div class="feature-text" contenteditable="true">YATIRIMA<br>UYGUN</div>
+            </div>
+          </section>
+
+          <!-- Checklist Row (3 items, slanted line separators) -->
+          <section class="checklist-row">
+            <div class="check-item">
+              <div class="check-circle">
+                <svg viewBox="0 0 24 24">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </div>
+              <div class="check-text">
+                <div class="check-title" contenteditable="true">5 YAŞINDA</div>
+                <div class="check-desc" contenteditable="true">YENİ VE KUSURSUZ</div>
+              </div>
+            </div>
+            
+            <div class="checklist-divider"></div>
+
+            <div class="check-item">
+              <div class="check-circle">
+                <svg viewBox="0 0 24 24">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </div>
+              <div class="check-text">
+                <div class="check-title" contenteditable="true">OTURUMA<br>HAZIR</div>
+                <div class="check-desc" contenteditable="true">HEMEN TAŞIN, RAHAT ET</div>
+              </div>
+            </div>
+
+            <div class="checklist-divider"></div>
+
+            <div class="check-item">
+              <div class="check-circle">
+                <svg viewBox="0 0 24 24">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </div>
+              <div class="check-text">
+                <div class="check-title" contenteditable="true">MASRAFSIZ</div>
+                <div class="check-desc" contenteditable="true">EKSTRA İŞLEME GEREK YOK</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- CTA Contact Row -->
+          <section class="cta-row">
+            <div class="cta-left">
+              <div class="cta-phone-circle">
+                <svg viewBox="0 0 24 24">
+                  <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" />
+                </svg>
+              </div>
+              <div class="cta-left-text">
+                <div class="cta-left-title" contenteditable="true">DETAYLI BİLGİ VE RANDEVU İÇİN</div>
+                <div class="cta-left-main" contenteditable="true">HEMEN ARAYIN!</div>
+              </div>
+            </div>
+            <div class="cta-right">
+              <div class="cta-right-title" contenteditable="true">DOĞRU YERDESİNİZ</div>
+              <div class="cta-right-main" contenteditable="true">DOĞRU YATIRIM</div>
+            </div>
+          </section>
+
+          <!-- Footer bar -->
+          <footer class="footer">
+            <span class="footer-brand" contenteditable="true">EMFA EMLAK</span>
+            <span class="footer-divider">|</span>
+            <span class="footer-text" contenteditable="true">GÜVEN • DENEYİM • MEMNUNİYET</span>
+          </footer>
+
+        </main>
+
+      </div>
+    </div>
+
+    <!-- Right: Dynamic Editor Control Panel -->
+    <aside class="controls">
+      <h2>Görsel Ayarları</h2>
+      
+      <div class="control-group">
+        <label>Arka Plan Bina Resmi</label>
+        <button class="btn btn-outline" onclick="document.getElementById('fileInput').click()">Bilgisayardan Seç</button>
+        <input type="file" id="fileInput" accept="image/*" style="display: none">
+      </div>
+
+      <div class="control-group">
+        <label>Görsel Boyutu (Scale)</label>
+        <input id="scale" type="range" min="0.5" max="3.0" step="0.01" value="1.1">
+      </div>
+
+      <div class="control-group">
+        <label>Görsel Parlaklığı (Brightness)</label>
+        <input id="brightness" type="range" min="0.5" max="1.5" step="0.01" value="1.05">
+      </div>
+
+      <div class="control-group">
+        <label style="display: flex; align-items: center; gap: 12px; cursor: pointer; background: rgba(223, 171, 60, 0.1); padding: 12px; border-radius: 8px; border: 1px solid rgba(223, 171, 60, 0.3); margin: 10px 0;">
+          <input type="checkbox" id="dragModeToggle" style="width: 20px; height: 20px; cursor: pointer; accent-color: var(--gold); margin: 0;">
+          <span style="font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gold);">Elemanları Taşı</span>
+        </label>
+      </div>
+
+      <div class="control-group">
+        <label>Yazı Görünürlüğü</label>
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 8px;">
+          <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13px; font-weight: 600;">
+            <input type="checkbox" id="toggleHeadline" checked style="width: 18px; height: 18px; cursor: pointer; accent-color: var(--gold); margin: 0;">
+            <span>Önerme Başlığı</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13px; font-weight: 600;">
+            <input type="checkbox" id="toggleRedTop" checked style="width: 18px; height: 18px; cursor: pointer; accent-color: var(--gold); margin: 0;">
+            <span>"ACİL" Şeridi</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13px; font-weight: 600;">
+            <input type="checkbox" id="toggleRedBottom" checked style="width: 18px; height: 18px; cursor: pointer; accent-color: var(--gold); margin: 0;">
+            <span>"SATILIK!" Şeridi</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13px; font-weight: 600;">
+            <input type="checkbox" id="toggleNavyBanner" checked style="width: 18px; height: 18px; cursor: pointer; accent-color: var(--gold); margin: 0;">
+            <span>"DEĞERİNİN ALTINDA" Şeridi</span>
+          </label>
+        </div>
+      </div>
+
+      <div style="margin-top: auto;">
+        <button class="btn btn-outline" onclick="resetBuilding()">Ayarları Sıfırla</button>
+        <button class="btn btn-gold" onclick="downloadPoster()">PNG Olarak İndir</button>
+        <p style="font-size: 11px; text-align: center; color: #889bb0; line-height: 1.4; margin: 10px 0 0 0;">
+          * Görseli kaydırmak için üzerine basılı tutup sürükleyebilirsiniz.<br>
+          * Tüm yazıları çift tıklayarak düzenleyebilirsiniz.
+        </p>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- Html2Canvas for high quality rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  
+  <script>
+    // Elements
+    const buildingImg = document.getElementById('buildingImg');
+    const dragArea = document.getElementById('dragArea');
+    const scaleInput = document.getElementById('scale');
+    const brightnessInput = document.getElementById('brightness');
+    const posterContainer = document.getElementById('posterContainer');
+    const fileInput = document.getElementById('fileInput');
+
+    // Drag-n-drop and adjustment State
+    let state = { x: 55, y: 48, scale: 1.1, brightness: 1.05 };
+    let dragging = false;
+    let start = { x: 0, y: 0, bx: 0, by: 0 };
+
+    // Set up scallop rosette background shape dynamically
+    function initRosette() {
+      const scallopPath = document.getElementById('scallopPath');
+      const cx = 150, cy = 150, r1 = 135, r2 = 145, steps = 48;
+      let path = [];
+      for (let i = 0; i < steps; i++) {
+        let theta1 = (i * 2 * Math.PI) / steps;
+        let theta2 = ((i + 0.5) * 2 * Math.PI) / steps;
+        let theta3 = ((i + 1) * 2 * Math.PI) / steps;
+        
+        let x1 = cx + r1 * Math.cos(theta1);
+        let y1 = cy + r1 * Math.sin(theta1);
+        let xc = cx + r2 * Math.cos(theta2);
+        let yc = cy + r2 * Math.sin(theta2);
+        let x2 = cx + r1 * Math.cos(theta3);
+        let y2 = cy + r1 * Math.sin(theta3);
+        
+        if (i === 0) path.push(`M ${x1} ${y1}`);
+        path.push(`Q ${xc} ${yc}, ${x2} ${y2}`);
+      }
+      path.push('Z');
+      scallopPath.setAttribute('d', path.join(' '));
+    }
+
+    // Auto-scale the canvas to fit the window view area
+    function getViewerScale() {
+      const transform = window.getComputedStyle(posterContainer).transform;
+      if (transform && transform !== 'none') {
+        const matrix = transform.replace('matrix(', '').replace(')', '').split(',');
+        return parseFloat(matrix[0]);
+      }
+      return 1;
+    }
+
+    function resizePoster() {
+      const scaler = document.getElementById('posterScaler');
+      // Left pane available width/height
+      const availWidth = window.innerWidth > 980 ? window.innerWidth - 360 : window.innerWidth - 40;
+      const availHeight = window.innerHeight - 80;
+      
+      const scaleX = availWidth / 1536;
+      const scaleY = availHeight / 1866;
+      const scale = Math.min(scaleX, scaleY, 1); // limit scale up to 1
+      
+      posterContainer.style.transform = `scale(${scale})`;
+      
+      // Resize scaler parent to match the scaled space to prevent overlaps or huge empty borders
+      scaler.style.width = `${1536 * scale}px`;
+      scaler.style.height = `${1866 * scale}px`;
+    }
+
+    // Apply adjustments to building image
+    function applyBuilding() {
+      buildingImg.style.left = state.x + '%';
+      buildingImg.style.top = state.y + '%';
+      buildingImg.style.transform = `translate(-50%, -50%) scale(${state.scale})`;
+      buildingImg.style.filter = `brightness(${state.brightness}) contrast(1.02) saturate(1.02)`;
+    }
+
+    // Drag events
+    dragArea.addEventListener('pointerdown', e => {
+      if (e.target.closest('[contenteditable="true"]')) return;
+      dragging = true;
+      dragArea.setPointerCapture(e.pointerId);
+      start = { x: e.clientX, y: e.clientY, bx: state.x, by: state.y };
+    });
+
+    dragArea.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      
+      // Calculate translation considering the zoom/scale factor
+      const zoom = getViewerScale();
+      const dx = (e.clientX - start.x) / zoom;
+      const dy = (e.clientY - start.y) / zoom;
+      
+      state.x = start.bx + (dx / 1536) * 100;
+      state.y = start.by + (dy / 1866) * 100;
+      applyBuilding();
+    });
+
+    dragArea.addEventListener('pointerup', () => dragging = false);
+    dragArea.addEventListener('pointercancel', () => dragging = false);
+
+    // Inputs
+    scaleInput.addEventListener('input', e => {
+      state.scale = Number(e.target.value);
+      applyBuilding();
+    });
+
+    brightnessInput.addEventListener('input', e => {
+      state.brightness = Number(e.target.value);
+      applyBuilding();
+    });
+
+    // File selection
+    fileInput.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = event => {
+          buildingImg.src = event.target.result;
+          resetBuilding();
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // Reset controls
+    function resetBuilding() {
+      state = { x: 55, y: 48, scale: 1.1, brightness: 1.05 };
+      scaleInput.value = state.scale;
+      brightnessInput.value = state.brightness;
+      applyBuilding();
+    }
+
+    // High quality PNG download
+    async function downloadPoster() {
+      const originalTransform = posterContainer.style.transform;
+      
+      // Temporarily remove transform to render original 1536x1866px bounds
+      posterContainer.style.transform = 'none';
+      
+      // Hide the controls pane so it's not rendered
+      const controls = document.querySelector('.controls');
+      controls.style.visibility = 'hidden';
+      
+      // Delay slightly for screen update
+      await new Promise(r => setTimeout(r, 120));
+
+      try {
+        const canvas = await html2canvas(posterContainer, {
+          width: 1536,
+          height: 1866,
+          scale: 1, // Render exact resolution
+          useCORS: true,
+          backgroundColor: null,
+          logging: false
+        });
+
+        const link = document.createElement('a');
+        link.download = 'emfa-emlak-ilan-1536x1866.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      } catch (err) {
+        alert('PNG indirme sırasında bir hata oluştu: ' + err.message);
+      } finally {
+        // Re-apply original styles
+        posterContainer.style.transform = originalTransform;
+        controls.style.visibility = 'visible';
+      }
+    }
+
+    // Stop propagation on editables so drag event doesn't trigger when editing text
+    document.querySelectorAll('[contenteditable="true"]').forEach(el => {
+      el.addEventListener('pointerdown', e => e.stopPropagation());
+    });
+
+    // Draggable elements logic
+    let dragMode = false;
+
+    function addMovableClasses() {
+      const selectors = [
+        '.header-content',
+        '.trust-capsule',
+        '.main-headline',
+        '.red-top',
+        '.red-bottom',
+        '.navy-banner',
+        '.info-cards-grid',
+        '.rosette-container',
+        '.feature-row',
+        '.checklist-row',
+        '.cta-row',
+        '.footer'
+      ];
+      selectors.forEach(sel => {
+        const el = document.querySelector(sel);
+        if (el) el.classList.add('movable');
+      });
+    }
+
+    function initDraggableElements() {
+      const movables = document.querySelectorAll('.movable');
+      movables.forEach(el => {
+        let dragStart = { x: 0, y: 0, left: 0, top: 0 };
+        let isDragging = false;
+        
+        el.addEventListener('pointerdown', e => {
+          if (!dragMode) return;
+          if (e.target.closest('[contenteditable="true"]')) return;
+          
+          isDragging = true;
+          el.setPointerCapture(e.pointerId);
+          
+          dragStart = {
+            x: e.clientX,
+            y: e.clientY,
+            left: el.offsetLeft,
+            top: el.offsetTop
+          };
+          
+          e.stopPropagation();
+        });
+        
+        el.addEventListener('pointermove', e => {
+          if (!isDragging) return;
+          
+          const zoom = getViewerScale();
+          const dx = (e.clientX - dragStart.x) / zoom;
+          const dy = (e.clientY - dragStart.y) / zoom;
+          
+          el.style.left = `${dragStart.left + dx}px`;
+          el.style.top = `${dragStart.top + dy}px`;
+          el.style.bottom = 'auto';
+          el.style.right = 'auto';
+          
+          e.stopPropagation();
+        });
+        
+        const stopDrag = () => {
+          isDragging = false;
+        };
+        
+        el.addEventListener('pointerup', stopDrag);
+        el.addEventListener('pointercancel', stopDrag);
+      });
+    }
+
+    document.getElementById('dragModeToggle').addEventListener('change', e => {
+      dragMode = e.target.checked;
+      if (dragMode) {
+        posterContainer.classList.add('drag-mode-active');
+      } else {
+        posterContainer.classList.remove('drag-mode-active');
+      }
+    });
+
+    // Visibility toggles binding
+    function bindVisibilityToggle(checkboxId, elementSelector) {
+      document.getElementById(checkboxId).addEventListener('change', e => {
+        const el = document.querySelector(elementSelector);
+        if (el) {
+          if (e.target.checked) {
+            el.classList.remove('hidden');
+          } else {
+            el.classList.add('hidden');
+          }
+        }
+      });
+    }
+
+    bindVisibilityToggle('toggleHeadline', '.main-headline');
+    bindVisibilityToggle('toggleRedTop', '.red-top');
+    bindVisibilityToggle('toggleRedBottom', '.red-bottom');
+    bindVisibilityToggle('toggleNavyBanner', '.navy-banner');
+
+    // Listeners
+    window.addEventListener('resize', resizePoster);
+
+    // Init
+    initRosette();
+    resizePoster();
+    applyBuilding();
+    addMovableClasses();
+    initDraggableElements();
+  </script>
+</body>
+</html>
